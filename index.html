@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Tracker</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #111;
+  color: white;
+  max-width: 500px;
+  margin: auto;
+  padding: 20px;
+}
+
+h2 { text-align: center; }
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+input { background: #222; color: white; }
+
+button {
+  background: #28a745;
+  color: white;
+  font-weight: bold;
+}
+
+.entry {
+  background: #1c1c1c;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+
+.summary {
+  background: #222;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🏋️ Workout Tracker</h2>
+
+<input type="text" id="exercise" placeholder="Exercise">
+<input type="number" id="sets" placeholder="Sets">
+<input type="number" id="reps" placeholder="Reps">
+<input type="number" id="weight" placeholder="Weight (optional)">
+<input type="number" id="calories" placeholder="Calories Burned">
+
+<button onclick="addEntry()">Add Workout</button>
+
+<div class="summary" id="summary"></div>
+
+<div id="log"></div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem("entries")) || [];
+  
+  function addEntry() {
+    const exercise = document.getElementById("exercise").value;
+    const sets = parseInt(document.getElementById("sets").value) || 0;
+    const reps = parseInt(document.getElementById("reps").value) || 0;
+    const weight = parseInt(document.getElementById("weight").value) || 0;
+    const calories = parseInt(document.getElementById("calories").value) || 0;
+  
+    if (!exercise) {
+      alert("Enter an exercise name");
+      return;
+    }
+  
+    const volume = sets * reps * weight;
+  
+    const entry = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString(),
+      exercise,
+      sets,
+      reps,
+      weight,
+      volume,
+      calories
+    };
+  
+    entries.push(entry);
+    save();
+    clearInputs();
+    displayEntries();
+  }
+  
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    save();
+    displayEntries();
+  }
+  
+  function resetAll() {
+    if (confirm("Delete ALL entries?")) {
+      entries = [];
+      save();
+      displayEntries();
+    }
+  }
+  
+  function save() {
+    localStorage.setItem("entries", JSON.stringify(entries));
+  }
+  
+  function clearInputs() {
+    document.querySelectorAll("input").forEach(input => input.value = "");
+  }
+  
+  function displayEntries() {
+    const log = document.getElementById("log");
+    const summary = document.getElementById("summary");
+    log.innerHTML = "";
+  
+    let totalCalories = 0;
+    let totalVolume = 0;
+  
+    entries.forEach(e => {
+      totalCalories += e.calories;
+      totalVolume += e.volume;
+  
+      log.innerHTML += `
+        <div class="entry">
+          <strong>${e.exercise}</strong><br>
+          ${e.sets} × ${e.reps} @ ${e.weight} lb<br>
+          Volume: ${e.volume}<br>
+          Calories: ${e.calories}<br>
+          <button onclick="deleteEntry(${e.id})" style="background:#dc3545;margin-top:8px;">Delete</button>
+        </div>
+      `;
+    });
+  
+    summary.innerHTML = `
+      🔥 Total Calories: ${totalCalories}<br>
+      💪 Total Volume: ${totalVolume}<br>
+      <button onclick="resetAll()" style="background:#555;margin-top:8px;">Reset All</button>
+    `;
+  }
+  
+  displayEntries();
+  </script>
+  
+</body>
+</html>
